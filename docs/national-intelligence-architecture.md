@@ -204,3 +204,42 @@ All spatial endpoints must enforce role-based access, geometry limits, paginatio
 - Publishing individual farmer identities or ownership claims.
 - Replacing existing case-intelligence workflows.
 - Building a nationwide operational system before data agreements, validation, and security review.
+
+
+## 12. Rwanda data acquisition strategy
+
+Start with authoritative data discovery and agreements, not scraping or assuming parcel data are openly reusable.
+
+### Priority source register
+
+1. **Rwanda Geospatial Data Portal — Rwanda Space Agency:** https://geospatial.space.gov.rw/  
+   Primary discovery point for published national geospatial datasets and requests for unpublished datasets. Catalogue metadata, geographic coverage, source institution, access method, and licence before ingestion.
+
+2. **National Land Authority — Land Use and Mapping:** https://www.lands.rw/land-use-and-mapping  
+   Key institutional route for Rwanda Spatial Data Infrastructure, land-use/development master plans, topographic/thematic mapping, and cadastral-survey information. Seek formal clarification on parcel boundary data, permitted use, update frequency, and redistribution rights.
+
+3. **NISR Seasonal Agricultural Survey:** https://statistics.gov.rw/statistical-publications/agriculture-environment/  
+   Use published seasonal and annual estimates, tables, and approved microdata as statistical benchmarks for crop area, land use, production, and survey methodology. The survey is sample-based (for example, the 2026 Season A release reports 1,200 survey segments across districts); it is not a complete parcel register and must not be used to assign a crop label to every parcel.
+
+4. **NISR microdata catalogue:** https://microdata.statistics.gov.rw/  
+   Review study documentation, sampling design, variable definitions, and access conditions before using microdata for calibration or validation.
+
+5. **Government thematic GIS services:** discover through the Rwanda Geospatial Data Portal and verify the custodian, vintage, coordinate reference system, completeness, and licence before treating any ArcGIS service as authoritative.
+
+### Data acquisition gate
+
+Before building the production parcel importer, obtain written answers to:
+- Which institution is the authoritative custodian for parcel geometry and UPI/cadastral references?
+- Is there an approved API, bulk export, or controlled data-sharing mechanism?
+- What are the access, storage, processing, publication, and redistribution conditions?
+- Which administrative boundary vintage and hierarchy are currently authoritative?
+- Can parcel geometries be used for national statistical aggregation and satellite matching?
+- What update cadence and correction process apply?
+
+Do not treat a public parcel lookup website as permission to bulk harvest, retain, or republish cadastral data. Do not use historical administrative boundary layers as current without confirmation.
+
+### Satellite and survey roles
+
+Satellite time series are useful for monitoring vegetation dynamics and identifying candidate land-cover/crop patterns. NISR survey estimates are useful for independent aggregate comparison and sampling design. Officer/farmer field observations provide local ground truth. These sources have different spatial support and must remain distinguishable in the provenance model.
+
+The first pilot should select a limited, data-authorized geography and compare parcel/cultivation-unit records against field-verified observations and available NISR district/season benchmarks. National expansion follows only after the methodology is validated.
