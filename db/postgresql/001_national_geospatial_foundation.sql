@@ -129,7 +129,7 @@ CREATE TABLE IF NOT EXISTS crop_cycles (
     season_id uuid NOT NULL REFERENCES agricultural_seasons(id),
     cropping_system text NOT NULL DEFAULT 'sole'
         CHECK (cropping_system IN ('sole', 'intercrop', 'mixed', 'relay', 'other')),
-    area_share numeric(6,5),
+    area_share numeric(6,5) NOT NULL,
     planting_date date,
     planting_date_precision text NOT NULL DEFAULT 'unknown'
         CHECK (planting_date_precision IN ('exact', 'week', 'month', 'estimated', 'unknown')),
@@ -144,7 +144,9 @@ CREATE TABLE IF NOT EXISTS crop_cycles (
     ingestion_run_id uuid REFERENCES ingestion_runs(id),
     created_at timestamptz NOT NULL DEFAULT now(),
     updated_at timestamptz NOT NULL DEFAULT now(),
-    CHECK (area_share IS NULL OR area_share > 0 AND area_share <= 1),
+    CHECK (area_share > 0 AND area_share <= 1),
+    CHECK (cropping_system <> 'sole' OR area_share = 1.0),
+    UNIQUE (cultivation_unit_id, crop_id, season_id),
     CHECK (expected_harvest_end IS NULL OR expected_harvest_start IS NULL
            OR expected_harvest_end >= expected_harvest_start)
 );
