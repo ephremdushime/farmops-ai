@@ -80,10 +80,6 @@ ON cultivation_units
 FOR EACH ROW
 EXECUTE FUNCTION farmops_validate_cultivation_unit_geometry();
 
-ALTER TABLE crop_cycles
-    ADD CONSTRAINT crop_cycles_mixed_requires_area_share
-    CHECK (cropping_system NOT IN ('intercrop', 'mixed') OR area_share IS NOT NULL);
-
 CREATE OR REPLACE FUNCTION farmops_validate_crop_area_share()
 RETURNS trigger
 LANGUAGE plpgsql
