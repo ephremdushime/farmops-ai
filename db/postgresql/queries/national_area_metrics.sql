@@ -2,36 +2,7 @@
 -- These are query patterns, not production API endpoints. Bind season_id/date parameters
 -- from the application; never concatenate untrusted SQL fragments.
 
--- 1) Mapped parcel footprint, rolled up through the administrative hierarchy.
--- This measures unique parcel geometries assigned to each area; it is NOT cultivated area.
-WITH RECURSIVE parcel_area AS (
-    SELECT p.id AS parcel_id,
-           p.administrative_area_id AS area_id,
-           ST_Area(p.boundary::geography) / 10000.0 AS area_ha
-      FROM land_parcels p
-     WHERE p.mapping_status <> 'retired'
-       AND p.valid_from <= CURRENT_DATE
-       AND (p.valid_to IS NULL OR p.valid_to >= CURRENT_DATE)
-),
-area_ancestors AS (
-    SELECT pa.parcel_id, pa.area_ha, a.id AS area_id, a.parent_id, a.level
-      FROM parcel_area pa
-      JOIN administrative_areas a ON a.id = pa.area_id
-    UNION ALL
-    SELECT aa.parcel_id, aa.area_ha, parent.id, parent.parent_id, parent.level
-      FROM area_ancestors aa
-      JOIN administrative_areas parent ON parent.id = aa.parent_id
-)
-SELECT a.level, a.area_code, a.name,
-       SUM(DISTINCT aa.area_ha) AS mapped_parcel_area_ha
-  FROM area_ancestors aa
-  JOIN administrative_areas a ON a.id = aa.area_id
- GROUP BY a.level, a.area_code, a.name
- ORDER BY a.level, a.name;
-
--- NOTE: SUM(DISTINCT area_ha) is NOT safe when two parcels have equal area.
--- Production implementation must aggregate by parcel_id and area_id without
--- multiplying rows. Use the following corrected pattern instead.
+-- 1) Corrected mapped parcel footprint, rolled up through the administrative hierarchy.
 
 WITH RECURSIVE parcel_area AS (
     SELECT p.id AS parcel_id,
