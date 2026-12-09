@@ -87,9 +87,11 @@ AS $$
 DECLARE
     existing_share numeric(8,5);
 BEGIN
-    IF NEW.area_share IS NULL THEN
-        RETURN NEW;
-    END IF;
+    -- Serialize share updates per cultivation unit to prevent concurrent over-allocation.
+    PERFORM 1
+      FROM cultivation_units
+     WHERE id = NEW.cultivation_unit_id
+     FOR UPDATE;
 
     SELECT COALESCE(SUM(area_share), 0)
       INTO existing_share
